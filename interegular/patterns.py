@@ -159,10 +159,10 @@ class _CharGroup(_Repeatable):
 
         return FSM(
             alphabet=alphabet,
-            states={0, 1},
+            states=frozenset({0, 1}),
             initial=0,
-            finals={1},
-            map=mapping,
+            finals=frozenset({1}),
+            transition_map=mapping,
         )
 
     def simplify(self) -> '_CharGroup':
@@ -190,10 +190,10 @@ class __DotCls(_Repeatable):
             symbols = alphabet
         return FSM(
             alphabet=alphabet,
-            states={0, 1},
+            states=frozenset({0, 1}),
             initial=0,
-            finals={1},
-            map={0: {alphabet[sym]: 1 for sym in symbols}},
+            finals=frozenset({1}),
+            transition_map={0: {alphabet[sym]: 1 for sym in symbols}},
         )
 
     def _get_alphabet(self, flags: REFlags) -> Alphabet:
