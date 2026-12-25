@@ -75,6 +75,16 @@ class SyntaxTestCase(unittest.TestCase):
         self.parse_valid(r"[^\w\D]", "", w + d + o)
         self.parse_valid(r"[^\W\D]", w + d, o)
 
+    def test_leading_closing_bracket(self):
+        self.parse_valid("[]a-b]{2}", ("]]", "a]", "]b", "ab"), ("", "]", "aa]", "c]"))
+        self.parse_valid("[]]", ("]",), ("", "a"))
+        self.parse_valid("[^]a]", ("b", "\n"), ("", "]", "a"))
+        self.parse_valid("[]-a]", ("]", "^", "a"), ("[", "-", "b"))
+        self.parse_valid(r"[\]a]", ("]", "a"), ("", "b"))
+        self.parse_valid("[a]]", ("a]",), ("a", "]"))
+        self.parse_invalid_syntax("[]")
+        self.parse_invalid_syntax("[^]")
+
     def test_looks(self):
         self.parse_valid("(?=ab)...", ("ab?",), ("cd?", "ab"))
         self.parse_valid("(?!ab)...", ("cd?", "aaa"), ("ab?", "", "ab"))
