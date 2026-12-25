@@ -80,6 +80,7 @@ class SyntaxTestCase(unittest.TestCase):
         self.parse_valid("[]]", ("]",), ("", "a"))
         self.parse_valid("[^]a]", ("b", "\n"), ("", "]", "a"))
         self.parse_valid("[]-a]", ("]", "^", "a"), ("[", "-", "b"))
+        self.parse_valid("[]-]", ("]", "-"), ("", "a", "^"))
         self.parse_valid(r"[\]a]", ("]", "a"), ("", "b"))
         self.parse_valid("[a]]", ("a]",), ("a", "]"))
         self.parse_invalid_syntax("[]")
