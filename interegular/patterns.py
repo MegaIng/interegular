@@ -689,17 +689,13 @@ class _ParsePattern(SimpleParser[Pattern]):
         else:
             negate = False
         groups = []
-        while True:
-            try:
-                groups.append(self.chargroup_inner())
-            except nomatch:
-                break
-        self.static("]")
+        # A ']' in the first position (also after '^') is a literal and
+        # can start a range. Only a subsequent ']' closes the class.
+        while not groups or not self.static_b("]"):
+            groups.append(self.chargroup_inner())
         if len(groups) == 1:
             f = tuple(groups)[0]
             return _CharGroup(f.chars, negate ^ f.negated)
-        elif len(groups) == 0:
-            return _CharGroup(frozenset({}), negate)
         else:
             return _combine_char_groups(*groups, negate=negate)
 
@@ -708,7 +704,7 @@ class _ParsePattern(SimpleParser[Pattern]):
         if self.static_b('\\'):
             base = self.escaped(True)
         else:
-            base = _CharGroup(frozenset(self.any_but(*self.SPECIAL_CHARS_INNER)), False)
+            base = _CharGroup(frozenset(self.any()), False)
         if self.static_b('-'):
             if self.static_b('\\'):
                 end = self.escaped(True)
